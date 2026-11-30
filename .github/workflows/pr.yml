@@ -88,3 +88,21 @@ jobs:
         with:
           test-preset: ci-shipping
           artifact: binaries
+
+  pr-checks:
+    name: PR checks
+    if: always()
+    needs:
+      - build-debug
+      - test-debug
+      - build-development
+      - test-development
+      - build-shipping
+      - test-shipping
+    runs-on: windows-2025-vs2026
+    steps:
+      - name: Check job results
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "At least one PR job failed or was cancelled."
+          exit 1
