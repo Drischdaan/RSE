@@ -15,3 +15,5 @@ include(RseLibrary)
 include(RseDependencies)
 
 enable_testing()
+
+add_subdirectory(Engine/Source)
