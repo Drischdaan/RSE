@@ -1,6 +1,7 @@
 option(RSE_UNITY_BUILD "Compile engine targets as unity builds" OFF)
 option(RSE_USE_PCH "Use precompiled headers when a module provides one" ON)
 option(RSE_BUILD_TESTS "Build the test and benchmark executables" ON)
+option(RSE_ENABLE_EXCEPTIONS "Enable C++ exceptions and RTTI" OFF)
 option(RSE_USE_COMPILER_CACHE "Use sccache or ccache when found" ON)
 
 set(CMAKE_CXX_STANDARD 23)

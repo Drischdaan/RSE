@@ -60,6 +60,7 @@ if(MSVC)
 
 	if(NOT RSE_ENABLE_EXCEPTIONS)
 		string(REGEX REPLACE "(^| )/(GR|EHsc)( |$)" " " CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
+		add_compile_definitions(_HAS_EXCEPTIONS=0)
 	endif()
 endif()
 
