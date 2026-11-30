@@ -103,7 +103,7 @@ RSE uses PascalCase (also called UpperCamelCase) for all names, with these excep
 - Macros are UPPER_SNAKE_CASE and prefixed with `RSE_`: `RSE_ASSERT`. Generated export macros follow the `<MODULE>_API` pattern: `CORE_API`.
 - File names follow the type they declare (see [Files](#files)).
 
-RSE does not wrap engine types in namespaces, because the type prefixes already prevent name clashes. Implementation details that must be visible in a header go into `namespace Private`.
+RSE does not wrap engine types in namespaces, because the type prefixes already prevent name clashes. Implementation details that must be visible in a header go into `namespace RSE::Private`.
 
 ### Types
 
