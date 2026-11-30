@@ -1,0 +1,24 @@
+name: CMake Build
+description: Configures and builds a cmake preset
+
+inputs:
+  configure-preset:
+    required: true
+  build-preset:
+    default: ""
+  cmake-arguments:
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Configure
+      shell: bash
+      run: cmake --preset "${{ inputs.configure-preset }}" ${{ inputs.cmake-arguments }}
+    - name: Build
+      shell: bash
+      run: cmake --build --preset "${{ inputs.build-preset || inputs.configure-preset }}" --parallel
+    - name: Compiler cache statistics
+      if: always() && env.SCCACHE_GHA_ENABLED == 'true'
+      shell: bash
+      run: sccache --show-stats || true

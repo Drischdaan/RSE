@@ -1,0 +1,39 @@
+name: Build
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Uploads the binaries and test files as <artifact>-win64-<configuration> when set.
+        type: string
+        default: ""
+
+jobs:
+  build:
+    name: Build Windows (${{ matrix.configuration }})
+    runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration:
+          - ci-debug
+          - ci-development
+          - ci-shipping
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-toolchain
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: ${{ matrix.configuration }}
+          build-preset: ${{ matrix.configuration }}
+      - name: Upload binaries
+        if: inputs.artifact != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}-win64-${{ matrix.configuration }}
+          path: |
+            Binaries/
+            Engine/Build/${{ matrix.configuration }}/**/CTestTestfile.cmake
+            Engine/Build/${{ matrix.configuration }}/**/*_include.cmake
+          if-no-files-found: error
+          retention-days: 14

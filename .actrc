@@ -1,0 +1,2 @@
+-P windows-2025-vs2026=-self-hosted
+--artifact-server-path=Intermediates/Act/Artifacts

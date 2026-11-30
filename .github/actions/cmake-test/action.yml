@@ -1,0 +1,16 @@
+name: Run Tests
+description: Runs tests using ctest
+
+inputs:
+  test-preset:
+    required: true
+  parallel-jobs:
+    default: 8
+
+runs:
+  using: composite
+  steps:
+    - name: Test
+      if: inputs.test-preset != ''
+      shell: bash
+      run: ctest --preset "${{ inputs.test-preset }}" --parallel "${{ inputs.parallel-jobs }}"

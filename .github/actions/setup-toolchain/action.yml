@@ -1,0 +1,34 @@
+name: Set up toolchain
+description: 
+
+inputs:
+  compiler-cache:
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Load toolchain versions
+      shell: bash
+      run: grep -E '^[A-Z_]+=' "$GITHUB_WORKSPACE/.github/toolchain.env" >> "$GITHUB_ENV"
+    - name: Install CMake
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        $Name = "cmake-$env:CMAKE_VERSION-windows-x86_64"
+        $Archive = Join-Path $env:RUNNER_TEMP "$Name.zip"
+        Invoke-WebRequest "https://github.com/Kitware/CMake/releases/download/v$env:CMAKE_VERSION/$Name.zip" -OutFile $Archive
+        Expand-Archive $Archive -DestinationPath $env:RUNNER_TEMP -Force
+        Join-Path $env:RUNNER_TEMP "$Name\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+    - name: Set up the MSVC developer environment
+      if: runner.os == 'Windows'
+      uses: ilammy/msvc-dev-cmd@v1.13.0
+      with:
+        arch: x64
+    - name: Set up sccache
+      if: inputs.compiler-cache == 'true' && !env.ACT
+      uses: mozilla-actions/sccache-action@v0.0.11
+    - name: Use the GitHub Actions cache for sccache
+      if: inputs.compiler-cache == 'true' && !env.ACT
+      shell: bash
+      run: echo "SCCACHE_GHA_ENABLED=true" >> "$GITHUB_ENV"
