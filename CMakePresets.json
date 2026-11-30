@@ -1,0 +1,169 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 5,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/Engine/Build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+			"name": "debug",
+			"displayName": "Debug (Ninja)",
+			"inherits": "base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+		},
+		{
+			"name": "development",
+			"displayName": "Development (Ninja)",
+			"inherits": "base",
+			"cacheVariables": { "CMAKE_BUILD_TYPE": "Development" }
+		},
+		{
+			"name": "shipping",
+			"displayName": "Shipping (Ninja)",
+			"inherits": "base",
+			"cacheVariables": {
+				"CMAKE_BUILD_TYPE": "Shipping",
+				"RSE_BUILD_TESTS": "OFF"
+			}
+		},
+		{
+			"name": "ci",
+			"hidden": true,
+			"cacheVariables": {
+				"RSE_USE_PCH": "OFF",
+				"RSE_UNITY_BUILD": "OFF"
+			}
+		},
+		{
+			"name": "ci-debug",
+			"displayName": "Debug (CI)",
+			"inherits": ["ci", "debug"]
+		},
+		{
+			"name": "ci-development",
+			"displayName": "Development (CI)",
+			"inherits": ["ci", "development"]
+		},
+		{
+			"name": "ci-shipping",
+			"displayName": "Shipping with tests (CI)",
+			"inherits": ["ci", "shipping"],
+			"cacheVariables": {
+				"RSE_BUILD_TESTS": "ON"
+			}
+		},
+    {
+      "name": "vs-base",
+      "hidden": true,
+      "architecture": "x64",
+      "binaryDir": "${sourceDir}/Engine/Build/${presetName}",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "vs-shipping-base",
+      "hidden": true,
+      "cacheVariables": {
+        "RSE_SHIPPING_SOLUTION": "ON",
+        "RSE_BUILD_TESTS": "OFF"
+      }
+    },
+    {
+      "name": "vs2026",
+      "displayName": "Visual Studio 2026 .slnx, MSVC (Debug/Development)",
+      "inherits": "vs-base",
+      "generator": "Visual Studio 18 2026"
+    },
+    {
+      "name": "vs2026-shipping",
+      "displayName": "Visual Studio 2026 .slnx, MSVC (Shipping)",
+      "inherits": ["vs-shipping-base", "vs-base"]
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "configurePreset": "debug"
+    },
+		{
+      "name": "development",
+      "configurePreset": "development"
+    },
+		{
+      "name": "shipping",
+      "configurePreset": "shipping"
+    },
+		{
+      "name": "ci-debug",
+      "configurePreset": "ci-debug"
+    },
+		{
+      "name": "ci-development",
+      "configurePreset": "ci-development"
+    },
+		{
+      "name": "ci-shipping",
+      "configurePreset": "ci-shipping"
+    },
+    {
+      "name": "vs2026-development",
+      "configurePreset": "vs2026",
+      "configuration": "Development"
+    },
+    {
+      "name": "vs2026-shipping",
+      "configurePreset": "vs2026-shipping",
+      "configuration": "Shipping"
+    }
+  ],
+  "testPresets": [
+		{
+			"name": "debug",
+			"configurePreset": "debug",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "development",
+			"configurePreset": "development",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "ci-debug",
+			"configurePreset": "ci-debug",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "ci-development",
+			"configurePreset": "ci-development",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "ci-shipping",
+			"configurePreset": "ci-shipping",
+			"output": {
+        "outputOnFailure": true
+      }
+		}
+	]
+}
