@@ -35,6 +35,17 @@ jobs:
           test-preset: nightly-debug
           artifact: nightly
 
+  benchmark-debug:
+    name: Benchmark (nightly-debug)
+    needs: build-debug
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/run-benchmarks
+        with:
+          preset: nightly-debug
+          artifact: nightly
+
   build-development:
     name: Build (nightly-development)
     runs-on: windows-2025-vs2026
@@ -55,6 +66,17 @@ jobs:
       - uses: ./.github/actions/cmake-test
         with:
           test-preset: nightly-development
+          artifact: nightly
+
+  benchmark-development:
+    name: Benchmark (nightly-development)
+    needs: build-development
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/run-benchmarks
+        with:
+          preset: nightly-development
           artifact: nightly
 
   build-shipping:
