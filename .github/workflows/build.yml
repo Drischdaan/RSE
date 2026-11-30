@@ -42,5 +42,6 @@ jobs:
             Binaries/
             Engine/Build/${{ matrix.preset }}/**/CTestTestfile.cmake
             Engine/Build/${{ matrix.preset }}/**/*_include.cmake
+            Engine/Build/${{ matrix.preset }}/**/*_discovery.cmake
           if-no-files-found: error
           retention-days: 14
