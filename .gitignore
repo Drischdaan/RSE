@@ -1,0 +1,6 @@
+Engine/Build/**
+!Engine/Build/CMake
+!Engine/Build/CMake/**.cmake
+
+Binaries/
+Intermediates/

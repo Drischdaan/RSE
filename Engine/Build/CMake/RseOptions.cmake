@@ -1,0 +1,27 @@
+option(RSE_UNITY_BUILD "Compile engine targets as unity builds" OFF)
+option(RSE_USE_PCH "Use precompiled headers when a module provides one" ON)
+option(RSE_BUILD_TESTS "Build the test and benchmark executables" ON)
+option(RSE_USE_COMPILER_CACHE "Use sccache or ccache when found" ON)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
+set(RSE_BINARIES_DIR "${CMAKE_SOURCE_DIR}/Binaries/$<CONFIG>")
+set(RSE_INTERMEDIATES_DIR "${CMAKE_SOURCE_DIR}/Intermediates/$<CONFIG>")
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${RSE_BINARIES_DIR}")
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${RSE_BINARIES_DIR}")
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${RSE_INTERMEDIATES_DIR}/Libraries")
+
+if(RSE_USE_COMPILER_CACHE)
+	find_program(RSE_COMPILER_CACHE NAMES sccache ccache)
+	if(RSE_COMPILER_CACHE)
+		message(STATUS "RSE: using compiler cache ${RSE_COMPILER_CACHE}")
+		set(CMAKE_C_COMPILER_LAUNCHER "${RSE_COMPILER_CACHE}")
+		set(CMAKE_CXX_COMPILER_LAUNCHER "${RSE_COMPILER_CACHE}")
+	endif()
+endif()
