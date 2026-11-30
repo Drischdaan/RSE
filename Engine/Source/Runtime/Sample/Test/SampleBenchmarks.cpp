@@ -1,6 +1,6 @@
-#include <benchmark/benchmark.h>
-
 #include "Sample.hpp"
+
+#include <benchmark/benchmark.h>
 
 static void BenchmarkCalculateFibonacci(benchmark::State& State)
 {

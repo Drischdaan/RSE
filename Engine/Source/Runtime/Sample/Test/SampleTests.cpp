@@ -1,6 +1,6 @@
-#include <gtest/gtest.h>
-
 #include "Sample.hpp"
+
+#include <gtest/gtest.h>
 
 TEST(SampleTests, CalculatesFirstFibonacciNumbers)
 {
