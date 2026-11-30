@@ -13,39 +13,18 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build
-    uses: ./.github/workflows/build.yml
+  configuration:
+    name: ${{ matrix.preset }}
+    strategy:
+      fail-fast: false
+      matrix:
+        preset:
+          - nightly-debug
+          - nightly-development
+          - nightly-shipping
+    uses: ./.github/workflows/configuration.yml
     with:
-      presets: '["nightly-debug", "nightly-development", "nightly-shipping"]'
+      preset: ${{ matrix.preset }}
       artifact: nightly
       compiler-cache: false
-
-  test:
-    name: Test
-    needs: build
-    uses: ./.github/workflows/test.yml
-    with:
-      presets: '["nightly-debug", "nightly-development", "nightly-shipping"]'
-      artifact: nightly
-
-  benchmark:
-    name: Benchmark Windows (nightly-shipping)
-    needs: build
-    runs-on: windows-2025-vs2026
-    steps:
-      - uses: actions/checkout@v7
-      - name: Download binaries
-        uses: actions/download-artifact@v8
-        with:
-          name: nightly-win64-nightly-shipping
-      - name: Run benchmarks
-        shell: pwsh
-        run: ./Engine/Scripts/CI/RunBenchmarks.ps1 -BinariesDir Binaries/Shipping -ResultsDir BenchmarkResults
-      - name: Upload benchmark results
-        uses: actions/upload-artifact@v7
-        with:
-          name: benchmarks-win64
-          path: BenchmarkResults/
-          if-no-files-found: ignore
-          retention-days: 90
+      benchmark: ${{ matrix.preset == 'nightly-shipping' }}

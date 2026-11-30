@@ -5,13 +5,12 @@ param (
 
 $ErrorActionPreference = 'Stop'
 
-$TestExecutablesDir = Join-Path $BinariesDir "TestExecutables"
-$Benchmarks = @(Get-ChildItem -Path $TestExecutablesDir -Filter "*Benchmarks.exe" -ErrorAction SilentlyContinue)
+$Benchmarks = @(Get-ChildItem -Path $BinariesDir -Recurse -Filter "*Benchmarks.exe" -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq "TestExecutables" })
 
 New-Item -ItemType Directory -Force -Path $ResultsDir | Out-Null
 
 if ($Benchmarks.Count -eq 0) {
-  Write-Host "No benchmarks found in '$TestExecutablesDir'."
+  Write-Host "No benchmarks found in '$BinariesDir'."
   exit 0
 }
 

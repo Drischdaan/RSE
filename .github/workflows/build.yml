@@ -3,8 +3,8 @@ name: Build
 on:
   workflow_call:
     inputs:
-      presets:
-        description: JSON list of the CMake presets to build.
+      preset:
+        description: The CMake preset to build.
         type: string
         required: true
       artifact:
@@ -18,12 +18,8 @@ on:
 
 jobs:
   build:
-    name: Build Windows (${{ matrix.preset }})
+    name: Build
     runs-on: windows-2025-vs2026
-    strategy:
-      fail-fast: false
-      matrix:
-        preset: ${{ fromJSON(inputs.presets) }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-toolchain
@@ -31,17 +27,17 @@ jobs:
           compiler-cache: ${{ inputs.compiler-cache }}
       - uses: ./.github/actions/cmake-build
         with:
-          configure-preset: ${{ matrix.preset }}
-          build-preset: ${{ matrix.preset }}
+          configure-preset: ${{ inputs.preset }}
+          build-preset: ${{ inputs.preset }}
       - name: Upload binaries
         if: inputs.artifact != '' && !env.ACT
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.artifact }}-win64-${{ matrix.preset }}
+          name: ${{ inputs.artifact }}-win64-${{ inputs.preset }}
           path: |
             Binaries/
-            Engine/Build/${{ matrix.preset }}/**/CTestTestfile.cmake
-            Engine/Build/${{ matrix.preset }}/**/*_include.cmake
-            Engine/Build/${{ matrix.preset }}/**/*_discovery.cmake
+            Engine/Build/${{ inputs.preset }}/**/CTestTestfile.cmake
+            Engine/Build/${{ inputs.preset }}/**/*_include.cmake
+            Engine/Build/${{ inputs.preset }}/**/*_discovery.cmake
           if-no-files-found: error
           retention-days: 14

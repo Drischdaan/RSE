@@ -26,17 +26,16 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build
-    uses: ./.github/workflows/build.yml
+  configuration:
+    name: ${{ matrix.preset }}
+    strategy:
+      fail-fast: false
+      matrix:
+        preset:
+          - ci-debug
+          - ci-development
+          - ci-shipping
+    uses: ./.github/workflows/configuration.yml
     with:
-      presets: '["ci-debug", "ci-development", "ci-shipping"]'
-      artifact: binaries
-
-  test:
-    name: Test
-    needs: build
-    uses: ./.github/workflows/test.yml
-    with:
-      presets: '["ci-debug", "ci-development", "ci-shipping"]'
+      preset: ${{ matrix.preset }}
       artifact: binaries
