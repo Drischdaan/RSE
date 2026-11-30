@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+WithBom=()
+while IFS= read -r -d '' File; do
+  if [ "$(git show ":$File" | head -c 3 | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+    WithBom+=("$File")
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMR)
+
+if [ ${#WithBom[@]} -gt 0 ]; then
+  echo "pre-commit: these files start with a UTF-8 BOM:" >&2
+  printf '  %s\n' "${WithBom[@]}" >&2
+  exit 1
+fi
+
+if ! command -v clang-format > /dev/null 2>&1; then
+  echo "pre-commit: clang-format not found, skipping format check" >&2
+  exit 0
+fi
+
+Unformatted=()
+while IFS= read -r -d '' File; do
+  if ! git show ":$File" | clang-format --dry-run --Werror --assume-filename="$File" > /dev/null 2>&1; then
+    Unformatted+=("$File")
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- 'Engine/Source/*.hpp' 'Engine/Source/*.cpp' 'Engine/Source/*.inl')
+
+if [ ${#Unformatted[@]} -gt 0 ]; then
+  echo "pre-commit: these files are not formatted:" >&2
+  printf '  %s\n' "${Unformatted[@]}" >&2
+  echo "" >&2
+  echo "Fix them with:" >&2
+  echo "  clang-format -i ${Unformatted[*]}" >&2
+  echo "  git add ${Unformatted[*]}" >&2
+  exit 1
+fi
