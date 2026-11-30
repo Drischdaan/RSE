@@ -4,13 +4,15 @@ description:
 inputs:
   compiler-cache:
     default: "true"
+  msvc:
+    default: "true"
 
 runs:
   using: composite
   steps:
     - name: Load toolchain versions
-      shell: bash
-      run: grep -E '^[A-Z_]+=' "$GITHUB_WORKSPACE/.github/toolchain.env" >> "$GITHUB_ENV"
+      shell: pwsh
+      run: Get-Content (Join-Path $env:GITHUB_WORKSPACE ".github/toolchain.env") | Where-Object { $_ -match '^[A-Z_]+=' } | Add-Content -Encoding utf8 $env:GITHUB_ENV
     - name: Install CMake
       if: runner.os == 'Windows'
       shell: pwsh
@@ -21,7 +23,7 @@ runs:
         Expand-Archive $Archive -DestinationPath $env:RUNNER_TEMP -Force
         Join-Path $env:RUNNER_TEMP "$Name\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
     - name: Set up the MSVC developer environment
-      if: runner.os == 'Windows'
+      if: runner.os == 'Windows' && inputs.msvc == 'true'
       uses: ilammy/msvc-dev-cmd@v1.13.0
       with:
         arch: x64
@@ -30,5 +32,5 @@ runs:
       uses: mozilla-actions/sccache-action@v0.0.11
     - name: Use the GitHub Actions cache for sccache
       if: inputs.compiler-cache == 'true' && !env.ACT
-      shell: bash
-      run: echo "SCCACHE_GHA_ENABLED=true" >> "$GITHUB_ENV"
+      shell: pwsh
+      run: Add-Content -Encoding utf8 $env:GITHUB_ENV "SCCACHE_GHA_ENABLED=true"

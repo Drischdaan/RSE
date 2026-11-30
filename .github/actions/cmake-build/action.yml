@@ -13,12 +13,18 @@ runs:
   using: composite
   steps:
     - name: Configure
-      shell: bash
-      run: cmake --preset "${{ inputs.configure-preset }}" ${{ inputs.cmake-arguments }}
+      shell: pwsh
+      run: |
+        cmake --preset "${{ inputs.configure-preset }}" ${{ inputs.cmake-arguments }}
+        exit $LASTEXITCODE
     - name: Build
-      shell: bash
-      run: cmake --build --preset "${{ inputs.build-preset || inputs.configure-preset }}" --parallel
+      shell: pwsh
+      run: |
+        cmake --build --preset "${{ inputs.build-preset || inputs.configure-preset }}" --parallel
+        exit $LASTEXITCODE
     - name: Compiler cache statistics
       if: always() && env.SCCACHE_GHA_ENABLED == 'true'
-      shell: bash
-      run: sccache --show-stats || true
+      shell: pwsh
+      run: |
+        sccache --show-stats
+        exit 0

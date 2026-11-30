@@ -12,5 +12,7 @@ runs:
   steps:
     - name: Test
       if: inputs.test-preset != ''
-      shell: bash
-      run: ctest --preset "${{ inputs.test-preset }}" --parallel "${{ inputs.parallel-jobs }}"
+      shell: pwsh
+      run: |
+        ctest --preset "${{ inputs.test-preset }}" --parallel "${{ inputs.parallel-jobs }}"
+        exit $LASTEXITCODE
