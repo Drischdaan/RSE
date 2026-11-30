@@ -26,6 +26,40 @@ permissions:
   contents: read
 
 jobs:
+  format:
+    name: Format
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          compiler-cache: "false"
+          msvc: "false"
+          clang-tools: "true"
+      - name: Check format
+        shell: pwsh
+        run: ./Engine/Scripts/CI/CheckFormat.ps1
+
+  tidy:
+    name: Tidy
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          compiler-cache: "false"
+          clang-tools: "true"
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake --preset ci-development
+          exit $LASTEXITCODE
+      - name: Run clang-tidy
+        shell: pwsh
+        run: ./Engine/Scripts/CI/RunClangTidy.ps1 -BuildDir Engine/Build/ci-development -BaseRef "${{ github.base_ref && format('origin/{0}', github.base_ref) || '' }}"
+
   build-debug:
     name: Build (ci-debug)
     runs-on: windows-2025-vs2026
@@ -93,6 +127,8 @@ jobs:
     name: PR checks
     if: always()
     needs:
+      - format
+      - tidy
       - build-debug
       - test-debug
       - build-development

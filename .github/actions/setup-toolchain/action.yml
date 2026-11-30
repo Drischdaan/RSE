@@ -6,6 +6,8 @@ inputs:
     default: "true"
   msvc:
     default: "true"
+  clang-tools:
+    default: "false"
 
 runs:
   using: composite
@@ -35,6 +37,13 @@ runs:
       if: runner.os == 'Windows'
       shell: pwsh
       run: Join-Path $env:RUNNER_TEMP "cmake-$env:CMAKE_VERSION-windows-x86_64\bin" | Add-Content -Encoding utf8 $env:GITHUB_PATH
+    - name: Install clang tools
+      if: inputs.clang-tools == 'true' && !env.ACT
+      shell: pwsh
+      run: |
+        python -m pip install --disable-pip-version-check --quiet "clang-format==$env:CLANG_TOOLS_VERSION" "clang-tidy==$env:CLANG_TOOLS_VERSION"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python -c "import sysconfig; print(sysconfig.get_path('scripts'))" | Add-Content -Encoding utf8 $env:GITHUB_PATH
     - name: Set up the MSVC developer environment
       if: runner.os == 'Windows' && inputs.msvc == 'true'
       uses: ilammy/msvc-dev-cmd@v1.13.0
