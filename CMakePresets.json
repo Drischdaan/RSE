@@ -62,6 +62,31 @@
 				"RSE_BUILD_TESTS": "ON"
 			}
 		},
+		{
+			"name": "nightly",
+			"hidden": true,
+			"cacheVariables": {
+				"RSE_USE_COMPILER_CACHE": "OFF"
+			}
+		},
+		{
+			"name": "nightly-debug",
+			"displayName": "Debug (Nightly)",
+			"inherits": ["nightly", "debug"]
+		},
+		{
+			"name": "nightly-development",
+			"displayName": "Development (Nightly)",
+			"inherits": ["nightly", "development"]
+		},
+		{
+			"name": "nightly-shipping",
+			"displayName": "Shipping with tests (Nightly)",
+			"inherits": ["nightly", "shipping"],
+			"cacheVariables": {
+				"RSE_BUILD_TESTS": "ON"
+			}
+		},
     {
       "name": "vs-base",
       "hidden": true,
@@ -118,6 +143,18 @@
       "name": "ci-shipping",
       "configurePreset": "ci-shipping"
     },
+		{
+      "name": "nightly-debug",
+      "configurePreset": "nightly-debug"
+    },
+		{
+      "name": "nightly-development",
+      "configurePreset": "nightly-development"
+    },
+		{
+      "name": "nightly-shipping",
+      "configurePreset": "nightly-shipping"
+    },
     {
       "name": "vs2026-development",
       "configurePreset": "vs2026",
@@ -161,6 +198,27 @@
 		{
 			"name": "ci-shipping",
 			"configurePreset": "ci-shipping",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "nightly-debug",
+			"configurePreset": "nightly-debug",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "nightly-development",
+			"configurePreset": "nightly-development",
+			"output": {
+        "outputOnFailure": true
+      }
+		},
+		{
+			"name": "nightly-shipping",
+			"configurePreset": "nightly-shipping",
 			"output": {
         "outputOnFailure": true
       }
