@@ -1,0 +1,27 @@
+name: Run Benchmarks
+description: Downloads the binaries of a build, runs its benchmarks and uploads the results
+
+inputs:
+  preset:
+    required: true
+  artifact:
+    description: The artifact prefix the build uploaded.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Download binaries
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.artifact }}-win64-${{ inputs.preset }}
+    - name: Run benchmarks
+      shell: pwsh
+      run: ./Engine/Scripts/CI/RunBenchmarks.ps1 -BinariesDir Binaries -ResultsDir BenchmarkResults
+    - name: Upload benchmark results
+      uses: actions/upload-artifact@v7
+      with:
+        name: benchmarks-win64-${{ inputs.preset }}
+        path: BenchmarkResults/
+        if-no-files-found: ignore
+        retention-days: 90

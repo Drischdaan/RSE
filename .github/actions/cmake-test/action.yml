@@ -1,8 +1,11 @@
 name: Run Tests
-description: Runs tests using ctest
+description: Downloads the binaries of a build and runs its tests using ctest
 
 inputs:
   test-preset:
+    required: true
+  artifact:
+    description: The artifact prefix the build uploaded.
     required: true
   parallel-jobs:
     default: 8
@@ -10,8 +13,15 @@ inputs:
 runs:
   using: composite
   steps:
+    - uses: ./.github/actions/setup-toolchain
+      with:
+        compiler-cache: "false"
+        msvc: "false"
+    - name: Download binaries
+      uses: actions/download-artifact@v8
+      with:
+        name: ${{ inputs.artifact }}-win64-${{ inputs.test-preset }}
     - name: Test
-      if: inputs.test-preset != ''
       shell: pwsh
       run: |
         ctest --preset "${{ inputs.test-preset }}" --parallel "${{ inputs.parallel-jobs }}"

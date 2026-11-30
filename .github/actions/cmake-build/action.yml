@@ -1,5 +1,5 @@
 name: CMake Build
-description: Configures and builds a cmake preset
+description: Sets up the toolchain, configures and builds a cmake preset and uploads the binaries
 
 inputs:
   configure-preset:
@@ -8,10 +8,18 @@ inputs:
     default: ""
   cmake-arguments:
     default: ""
+  compiler-cache:
+    default: "true"
+  artifact:
+    description: Uploads the binaries and test files as <artifact>-win64-<configure-preset> when set.
+    default: ""
 
 runs:
   using: composite
   steps:
+    - uses: ./.github/actions/setup-toolchain
+      with:
+        compiler-cache: ${{ inputs.compiler-cache }}
     - name: Configure
       shell: pwsh
       run: |
@@ -28,3 +36,15 @@ runs:
       run: |
         sccache --show-stats
         exit 0
+    - name: Upload binaries
+      if: inputs.artifact != '' && !env.ACT
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artifact }}-win64-${{ inputs.configure-preset }}
+        path: |
+          Binaries/
+          Engine/Build/${{ inputs.configure-preset }}/**/CTestTestfile.cmake
+          Engine/Build/${{ inputs.configure-preset }}/**/*_include.cmake
+          Engine/Build/${{ inputs.configure-preset }}/**/*_discovery.cmake
+        if-no-files-found: error
+        retention-days: 14

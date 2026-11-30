@@ -26,16 +26,65 @@ permissions:
   contents: read
 
 jobs:
-  configuration:
-    name: ${{ matrix.preset }}
-    strategy:
-      fail-fast: false
-      matrix:
-        preset:
-          - ci-debug
-          - ci-development
-          - ci-shipping
-    uses: ./.github/workflows/configuration.yml
-    with:
-      preset: ${{ matrix.preset }}
-      artifact: binaries
+  build-debug:
+    name: Build (ci-debug)
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: ci-debug
+          artifact: binaries
+
+  test-debug:
+    name: Test (ci-debug)
+    needs: build-debug
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: ci-debug
+          artifact: binaries
+
+  build-development:
+    name: Build (ci-development)
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: ci-development
+          artifact: binaries
+
+  test-development:
+    name: Test (ci-development)
+    needs: build-development
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: ci-development
+          artifact: binaries
+
+  build-shipping:
+    name: Build (ci-shipping)
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: ci-shipping
+          artifact: binaries
+
+  test-shipping:
+    name: Test (ci-shipping)
+    needs: build-shipping
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: ci-shipping
+          artifact: binaries

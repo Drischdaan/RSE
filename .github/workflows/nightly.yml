@@ -13,18 +13,79 @@ permissions:
   contents: read
 
 jobs:
-  configuration:
-    name: ${{ matrix.preset }}
-    strategy:
-      fail-fast: false
-      matrix:
-        preset:
-          - nightly-debug
-          - nightly-development
-          - nightly-shipping
-    uses: ./.github/workflows/configuration.yml
-    with:
-      preset: ${{ matrix.preset }}
-      artifact: nightly
-      compiler-cache: false
-      benchmark: ${{ matrix.preset == 'nightly-shipping' }}
+  build-debug:
+    name: Build (nightly-debug)
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: nightly-debug
+          artifact: nightly
+          compiler-cache: "false"
+
+  test-debug:
+    name: Test (nightly-debug)
+    needs: build-debug
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: nightly-debug
+          artifact: nightly
+
+  build-development:
+    name: Build (nightly-development)
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: nightly-development
+          artifact: nightly
+          compiler-cache: "false"
+
+  test-development:
+    name: Test (nightly-development)
+    needs: build-development
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: nightly-development
+          artifact: nightly
+
+  build-shipping:
+    name: Build (nightly-shipping)
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-build
+        with:
+          configure-preset: nightly-shipping
+          artifact: nightly
+          compiler-cache: "false"
+
+  test-shipping:
+    name: Test (nightly-shipping)
+    needs: build-shipping
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: nightly-shipping
+          artifact: nightly
+
+  benchmark-shipping:
+    name: Benchmark (nightly-shipping)
+    needs: build-shipping
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/run-benchmarks
+        with:
+          preset: nightly-shipping
+          artifact: nightly
