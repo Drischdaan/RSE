@@ -30,28 +30,13 @@ jobs:
     name: Build
     uses: ./.github/workflows/build.yml
     with:
+      presets: '["ci-debug", "ci-development", "ci-shipping"]'
       artifact: binaries
 
   test:
-    name: Test Windows (${{ matrix.configuration }})
+    name: Test
     needs: build
-    runs-on: windows-2025-vs2026
-    strategy:
-      fail-fast: false
-      matrix:
-        configuration:
-          - ci-debug
-          - ci-development
-          - ci-shipping
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup-toolchain
-        with:
-          compiler-cache: "false"
-      - name: Download binaries
-        uses: actions/download-artifact@v8
-        with:
-          name: binaries-win64-${{ matrix.configuration }}
-      - uses: ./.github/actions/cmake-test
-        with:
-          test-preset: ${{ matrix.configuration }}
+    uses: ./.github/workflows/test.yml
+    with:
+      presets: '["ci-debug", "ci-development", "ci-shipping"]'
+      artifact: binaries

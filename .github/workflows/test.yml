@@ -1,0 +1,35 @@
+name: Test
+
+on:
+  workflow_call:
+    inputs:
+      presets:
+        description: JSON list of the CMake test presets to run.
+        type: string
+        required: true
+      artifact:
+        description: The artifact prefix the build workflow uploaded.
+        type: string
+        required: true
+
+jobs:
+  test:
+    name: Test Windows (${{ matrix.preset }})
+    runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: ${{ fromJSON(inputs.presets) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-toolchain
+        with:
+          compiler-cache: "false"
+          msvc: "false"
+      - name: Download binaries
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact }}-win64-${{ matrix.preset }}
+      - uses: ./.github/actions/cmake-test
+        with:
+          test-preset: ${{ matrix.preset }}

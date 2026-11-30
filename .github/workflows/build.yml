@@ -3,37 +3,44 @@ name: Build
 on:
   workflow_call:
     inputs:
+      presets:
+        description: JSON list of the CMake presets to build.
+        type: string
+        required: true
       artifact:
-        description: Uploads the binaries and test files as <artifact>-win64-<configuration> when set.
+        description: Uploads the binaries and test files as <artifact>-win64-<preset> when set.
         type: string
         default: ""
+      compiler-cache:
+        description: Sets up sccache for the build.
+        type: boolean
+        default: true
 
 jobs:
   build:
-    name: Build Windows (${{ matrix.configuration }})
+    name: Build Windows (${{ matrix.preset }})
     runs-on: windows-2025-vs2026
     strategy:
       fail-fast: false
       matrix:
-        configuration:
-          - ci-debug
-          - ci-development
-          - ci-shipping
+        preset: ${{ fromJSON(inputs.presets) }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-toolchain
+        with:
+          compiler-cache: ${{ inputs.compiler-cache }}
       - uses: ./.github/actions/cmake-build
         with:
-          configure-preset: ${{ matrix.configuration }}
-          build-preset: ${{ matrix.configuration }}
+          configure-preset: ${{ matrix.preset }}
+          build-preset: ${{ matrix.preset }}
       - name: Upload binaries
-        if: inputs.artifact != ''
+        if: inputs.artifact != '' && !env.ACT
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.artifact }}-win64-${{ matrix.configuration }}
+          name: ${{ inputs.artifact }}-win64-${{ matrix.preset }}
           path: |
             Binaries/
-            Engine/Build/${{ matrix.configuration }}/**/CTestTestfile.cmake
-            Engine/Build/${{ matrix.configuration }}/**/*_include.cmake
+            Engine/Build/${{ matrix.preset }}/**/CTestTestfile.cmake
+            Engine/Build/${{ matrix.preset }}/**/*_include.cmake
           if-no-files-found: error
           retention-days: 14
