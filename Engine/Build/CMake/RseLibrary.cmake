@@ -61,13 +61,13 @@ function(rse_add_library Name)
 			PRIVATE "${UpperName}_API=${ExportAttribute}"
 			INTERFACE "${UpperName}_API=${ImportAttribute}"
 		)
-
-		set(AnchorSource "${CMAKE_CURRENT_BINARY_DIR}/Generated/Private/${Name}ModuleAnchor.cpp")
-		file(CONFIGURE OUTPUT "${AnchorSource}"
-			CONTENT "${UpperName}_API void Rse${Name}ModuleAnchor()\n{\n}\n"
-		)
-		target_sources(${TargetName} PRIVATE "${AnchorSource}")
   endif()
+
+	set(AnchorSource "${CMAKE_CURRENT_BINARY_DIR}/Generated/Private/${Name}ModuleAnchor.cpp")
+	file(CONFIGURE OUTPUT "${AnchorSource}"
+		CONTENT "${UpperName}_API void Rse${Name}ModuleAnchor()\n{\n}\n"
+	)
+	target_sources(${TargetName} PRIVATE "${AnchorSource}")
 
   target_include_directories(${TargetName}
 		PUBLIC
