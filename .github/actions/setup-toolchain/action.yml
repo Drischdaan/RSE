@@ -13,15 +13,28 @@ runs:
     - name: Load toolchain versions
       shell: pwsh
       run: Get-Content (Join-Path $env:GITHUB_WORKSPACE ".github/toolchain.env") | Where-Object { $_ -match '^[A-Z_]+=' } | Add-Content -Encoding utf8 $env:GITHUB_ENV
-    - name: Install CMake
-      if: runner.os == 'Windows'
+    - name: Restore CMake
+      if: runner.os == 'Windows' && !env.ACT
+      id: cmake-cache
+      uses: actions/cache@v6
+      with:
+        path: ${{ runner.temp }}/cmake-${{ env.CMAKE_VERSION }}-windows-x86_64
+        key: cmake-${{ runner.os }}-${{ env.CMAKE_VERSION }}
+    - name: Download CMake
+      if: runner.os == 'Windows' && steps.cmake-cache.outputs.cache-hit != 'true'
       shell: pwsh
       run: |
+        $ProgressPreference = 'SilentlyContinue'
         $Name = "cmake-$env:CMAKE_VERSION-windows-x86_64"
         $Archive = Join-Path $env:RUNNER_TEMP "$Name.zip"
         Invoke-WebRequest "https://github.com/Kitware/CMake/releases/download/v$env:CMAKE_VERSION/$Name.zip" -OutFile $Archive
-        Expand-Archive $Archive -DestinationPath $env:RUNNER_TEMP -Force
-        Join-Path $env:RUNNER_TEMP "$Name\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+        tar -xf $Archive -C $env:RUNNER_TEMP
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        Remove-Item $Archive
+    - name: Add CMake to the path
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: Join-Path $env:RUNNER_TEMP "cmake-$env:CMAKE_VERSION-windows-x86_64\bin" | Add-Content -Encoding utf8 $env:GITHUB_PATH
     - name: Set up the MSVC developer environment
       if: runner.os == 'Windows' && inputs.msvc == 'true'
       uses: ilammy/msvc-dev-cmd@v1.13.0
