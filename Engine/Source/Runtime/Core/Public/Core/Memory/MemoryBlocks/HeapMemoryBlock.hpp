@@ -16,7 +16,7 @@ public:
 	FHeapMemoryBlock() = default;
 
 	explicit FHeapMemoryBlock(const size64 InCapacity, const size64 InAlignment = RSE_PLATFORM_DEFAULT_ALIGNMENT)
-		: Data(InCapacity > 0 ? static_cast<byte8*>(FMemory::Allocate(InCapacity, InAlignment)) : nullptr)
+		: Data(InCapacity > 0 ? static_cast<byte8*>(FMemory::TryAllocate(InCapacity, InAlignment)) : nullptr)
 		, Capacity(Data != nullptr ? InCapacity : 0)
 	{
 	}
