@@ -92,8 +92,8 @@ TEST(StackAllocator, FreePopsOnlyTheTopAllocation)
 {
 	TStackAllocator<> Allocator(1024);
 
-	void* First = Allocator.Allocate(32, 16);
-	void* Second = Allocator.Allocate(32, 16);
+	const void* First = Allocator.Allocate(32, 16);
+	const void* Second = Allocator.Allocate(32, 16);
 
 	Allocator.Free(First);
 	EXPECT_EQ(Allocator.GetUsedSize(), 64u);
