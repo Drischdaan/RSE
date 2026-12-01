@@ -20,7 +20,7 @@ InsertBraces: true
 AllowShortBlocksOnASingleLine: Never
 AllowShortCaseLabelsOnASingleLine: false
 AllowShortEnumsOnASingleLine: false
-AllowShortFunctionsOnASingleLine: Empty
+AllowShortFunctionsOnASingleLine: None
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLambdasOnASingleLine: Empty
 AllowShortLoopsOnASingleLine: false
@@ -58,7 +58,7 @@ KeepEmptyLines:
   AtStartOfBlock: false
   AtStartOfFile: false
 MaxEmptyLinesToKeep: 1
-SeparateDefinitionBlocks: Leave
+SeparateDefinitionBlocks: Always
 InsertNewlineAtEOF: true
 LineEnding: LF
 
