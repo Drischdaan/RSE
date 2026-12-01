@@ -13,7 +13,7 @@
 #define RSE_NOOP() (void)0
 #define RSE_NOOP_EXPR(Expression) (void)Expression
 
-#ifdef __FUNCSIG__
+#ifdef _MSC_VER
 #	define RSE_CURRENT_FUNCTION __FUNCSIG__
 #else
 #	define RSE_CURRENT_FUNCTION __FUNCTION__
