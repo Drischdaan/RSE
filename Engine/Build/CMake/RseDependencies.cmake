@@ -1,5 +1,21 @@
 include(FetchContent)
 
+set(MI_OVERRIDE OFF)
+set(MI_BUILD_SHARED OFF)
+set(MI_BUILD_STATIC ON)
+set(MI_BUILD_OBJECT OFF)
+set(MI_BUILD_TESTS OFF)
+set(MI_WIN_REDIRECT OFF)
+FetchContent_Declare(mimalloc
+	URL https://github.com/microsoft/mimalloc/archive/refs/tags/v3.6.1.tar.gz
+	URL_HASH SHA256=2672e6a99d4579fb4bb32d9de0d63aa424ce600d31fbfaf06eb74d940d2e07a6
+	SYSTEM
+)
+
+set(CMAKE_FOLDER ThirdParty)
+FetchContent_MakeAvailable(mimalloc)
+unset(CMAKE_FOLDER)
+
 if(RSE_BUILD_TESTS)
 	set(BUILD_GMOCK ON)
 	set(INSTALL_GTEST OFF)

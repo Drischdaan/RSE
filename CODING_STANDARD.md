@@ -180,5 +180,6 @@ The engine provides its own containers, strings and utilities. This keeps compil
 - `<initializer_list>`
 - `<atomic>`
 - `<limits>`
+- `<cstring>`
 
 If you need a header that isn't on this list, discuss it before adding it.

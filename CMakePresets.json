@@ -110,7 +110,10 @@
       "name": "vs2026",
       "displayName": "Visual Studio 2026 .slnx, MSVC (Debug/Development)",
       "inherits": "vs-base",
-      "generator": "Visual Studio 18 2026"
+      "generator": "Visual Studio 18 2026",
+      "cacheVariables": {
+        "RSE_BUILD_TESTS": "ON"
+      }
     },
     {
       "name": "vs2026-shipping",
