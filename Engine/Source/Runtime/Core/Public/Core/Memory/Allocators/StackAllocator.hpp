@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Core/Assertion/Check.hpp"
 #include "Core/CoreCompilerTraits.hpp"
 #include "Core/CoreMacros.hpp"
 #include "Core/CorePlatform.hpp"
@@ -60,6 +61,7 @@ public:
 public:
 	NODISCARD void* Allocate(const size64 Size, const size64 Alignment = RSE_PLATFORM_DEFAULT_ALIGNMENT)
 	{
+		RSE_CHECKF(FMemory::IsValidAlignment(Alignment), "Alignment {} is not a power of two", Alignment);
 		byte8* Data = MemoryBlock.GetData();
 		const uintptr Address = reinterpret_cast<uintptr>(Data) + Offset;
 		const uintptr AlignedAddress = (Address + Alignment - 1) & ~(Alignment - 1);
