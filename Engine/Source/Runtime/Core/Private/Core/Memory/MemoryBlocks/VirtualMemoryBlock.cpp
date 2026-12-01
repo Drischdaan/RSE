@@ -2,6 +2,9 @@
 
 #include "Core/Memory/MemoryBlocks/VirtualMemoryBlock.hpp"
 
+#include "Core/Assertion/Check.hpp"
+#include "Core/Assertion/Ensure.hpp"
+
 #include <Windows.h>
 
 #include <limits>
@@ -36,7 +39,7 @@ FVirtualMemoryBlock::FVirtualMemoryBlock(const size64 InReserveSize, const size6
 
 	const size64 AlignedReserveSize = AlignUp(InReserveSize, Granularity);
 	Data = static_cast<byte8*>(VirtualAlloc(nullptr, AlignedReserveSize, MEM_RESERVE, PAGE_NOACCESS));
-	if (Data == nullptr)
+	if (!RSE_ENSUREF_CODE(Data != nullptr, GetLastError(), "Failed to reserve {} bytes", AlignedReserveSize))
 	{
 		return;
 	}
@@ -85,7 +88,8 @@ bool8 FVirtualMemoryBlock::TryShrink(const size64 RequiredCapacity)
 		return true;
 	}
 
-	if (VirtualFree(Data + NewCommittedSize, CommittedSize - NewCommittedSize, MEM_DECOMMIT) == 0)
+	if (!RSE_ENSURE_CODE(
+			VirtualFree(Data + NewCommittedSize, CommittedSize - NewCommittedSize, MEM_DECOMMIT) != 0, GetLastError()))
 	{
 		return false;
 	}
@@ -112,7 +116,9 @@ bool8 FVirtualMemoryBlock::Commit(const size64 RequiredCapacity)
 	}
 
 	const size64 NewCommittedSize = AlignUp(RequiredCapacity, GetPageSize());
-	if (VirtualAlloc(Data + CommittedSize, NewCommittedSize - CommittedSize, MEM_COMMIT, PAGE_READWRITE) == nullptr)
+	if (!RSE_ENSUREF_CODE(
+			VirtualAlloc(Data + CommittedSize, NewCommittedSize - CommittedSize, MEM_COMMIT, PAGE_READWRITE) != nullptr,
+			GetLastError(), "Failed to commit {} bytes", NewCommittedSize - CommittedSize))
 	{
 		return false;
 	}
@@ -124,7 +130,7 @@ void FVirtualMemoryBlock::Release()
 {
 	if (Data != nullptr)
 	{
-		VirtualFree(Data, 0, MEM_RELEASE);
+		RSE_VERIFY_CODE(VirtualFree(Data, 0, MEM_RELEASE) != 0, GetLastError());
 	}
 	Data = nullptr;
 	ReservedSize = 0;
