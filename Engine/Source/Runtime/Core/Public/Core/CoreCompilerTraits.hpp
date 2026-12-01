@@ -5,7 +5,7 @@
 #include "Core/CoreCompiler.hpp"
 
 #if RSE_COMPILER_MSVC
-#	define FORCEINLINE [[msvc::forceinline]]
+#	define FORCEINLINE __forceinline
 #	define NOINLINE [[msvc::noinline]]
 #	define DEBUGBREAK() __debugbreak()
 #	define NO_UNIQUE_ADDRESS [[msvc::no_unique_address]]
@@ -14,4 +14,5 @@
 #	define DEPRECATED(...) [[deprecated __VA_OPT__((__VA_ARGS__))]]
 #	define LIKELY [[likely]]
 #	define UNLIKELY [[unlikely]]
+#	define MAYBE_UNUSED [[maybe_unused]]
 #endif
