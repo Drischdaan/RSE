@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "Core/Assertion/Check.hpp"
 #include "Core/CoreCompilerTraits.hpp"
 #include "Core/CoreMacros.hpp"
 #include "Core/CorePlatform.hpp"
@@ -26,6 +27,8 @@ public:
 	TPoolAllocator(const size64 InSlotSize, const size64 InSlotCount,
 		const size64 InSlotAlignment = RSE_PLATFORM_DEFAULT_ALIGNMENT)
 	{
+		RSE_CHECKF(
+			FMemory::IsValidAlignment(InSlotAlignment), "Slot alignment {} is not a power of two", InSlotAlignment);
 		const size64 Alignment = InSlotAlignment < alignof(FFreeSlot) ? alignof(FFreeSlot) : InSlotAlignment;
 		const size64 MinimumSize = InSlotSize < sizeof(FFreeSlot) ? sizeof(FFreeSlot) : InSlotSize;
 		if (InSlotCount == 0 || MinimumSize > std::numeric_limits<size64>::max() - Alignment)
@@ -91,6 +94,7 @@ public:
 public:
 	NODISCARD void* Allocate(const size64 Size, const size64 Alignment = RSE_PLATFORM_DEFAULT_ALIGNMENT)
 	{
+		RSE_CHECKF(FMemory::IsValidAlignment(Alignment), "Alignment {} is not a power of two", Alignment);
 		if (Size > SlotSize || Alignment > SlotAlignment)
 		{
 			return nullptr;
@@ -118,12 +122,15 @@ public:
 			return;
 		}
 
+		RSE_CHECKF(Owns(Pointer), "Pointer {} was not allocated by this pool", Pointer);
+		RSE_CHECKF(UsedCount > 0, "Pool has no allocated slots to free");
 		FreeList = ::new (Pointer) FFreeSlot{ FreeList };
 		--UsedCount;
 	}
 
 	NODISCARD bool8 TryGrow(const void* Pointer, const size64 Size) const
 	{
+		RSE_CHECK_SLOW(Pointer == nullptr || Owns(Pointer));
 		return Pointer != nullptr && Size <= SlotSize;
 	}
 

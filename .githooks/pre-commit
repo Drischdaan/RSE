@@ -15,6 +15,19 @@ if [ ${#WithBom[@]} -gt 0 ]; then
   exit 1
 fi
 
+NoGapAfterPragma=()
+while IFS= read -r -d '' File; do
+  if git show ":$File" | awk 'Prev == "#pragma once" && $0 != "" { Found = 1 } { Prev = $0 } END { exit !Found }'; then
+    NoGapAfterPragma+=("$File")
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- 'Engine/Source/*.hpp')
+
+if [ ${#NoGapAfterPragma[@]} -gt 0 ]; then
+  echo "pre-commit: these files need a blank line after #pragma once:" >&2
+  printf '  %s\n' "${NoGapAfterPragma[@]}" >&2
+  exit 1
+fi
+
 if ! command -v clang-format > /dev/null 2>&1; then
   echo "pre-commit: clang-format not found, skipping format check" >&2
   exit 0
